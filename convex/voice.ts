@@ -40,7 +40,9 @@ async function propose(label: string, kind: string, transcript: string) {
         role: "system",
         content:
           "You fill one field of an Indian bank or hospital form from what a person said in an Indian language or English. " +
-          "Return the value as it should be written on the form: names and words in English letters, numbers as digits, dates as DD/MM/YYYY. " +
+          "Return the value exactly as a clerk would write it in the box, in English: names transliterated in English letters, numbers as digits, dates as DD/MM/YYYY, " +
+          "and other answers as the short English form answer of 1 to 5 words, never a sentence (say \"Son\" not \"I am his son\", \"Indian\" not \"Indian citizen\", \"Knee replacement\" not \"He had knee surgery\"). " +
+          "For gender return Male, Female or Other. " +
           "quote must be copied exactly, character for character, from the transcript: the words the value came from. " +
           "If the transcript does not contain the answer, set found to false and leave value and quote empty. Never guess.",
       },
@@ -80,7 +82,7 @@ async function toEnglish(kind: string, value: string, language: string) {
   }
   const r = await sarvam("/translate", { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ input: value, source_language_code: language, target_language_code: "en-IN", model: "sarvam-translate:v1" }) });
-  return r.translated_text as string;
+  return (r.translated_text as string).replace(/[.।]$/, "").trim(); // checkValue refuses anything sentence-like
 }
 
 export const answer = action({

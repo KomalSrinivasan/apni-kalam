@@ -14,7 +14,7 @@ Apni Kalam gives the pen back. You speak, you hear every value read back in your
 
 ## What it does
 
-1. Pick a language. The SBI account opening form opens with its 11 fields you fill yourself.
+1. Pick a form (SBI account opening, Bank of Baroda RTGS slip or AIIMS attendant form) and a language.
 2. Each question is asked in your language. Press the mic and answer the way you would to a clerk: "naa mobile number 98490 12345".
 3. Not sure what a field means? Press "What does this mean?" and hear it explained in your language with an example.
 4. The value appears in its box on the form. Hover it to see the exact words it came from.
@@ -32,19 +32,20 @@ The model proposes, plain code decides.
 
 ## Results so far
 
-Real-voice test, `node scripts/voice_e2e.mjs`: Sarvam's TTS speaks five answers, the audio goes through the live app's own action.
+**Every field of all three forms, two fictional people, two languages** (`scripts/eval_synthetic.mjs`, answers fixed in `eval/truth.json` before any run, raw results in `eval/results-synthetic.json`). Each answer is spoken by Sarvam's TTS and goes through the live app's own answer action.
 
-| Language | Field | Said | Written |
-|---|---|---|---|
-| Telugu | Mobile | నా మొబైల్ నంబర్ 98490 12345 | 9849012345 |
-| Telugu | Name | నా పేరు లక్ష్మీ దేవి గోరంట్ల | Lakshmidevi Gorantla |
-| Hindi | Date of birth | चौदह अगस्त उन्नीस सौ इकहत्तर | 14/08/1971 |
-| Tamil | Annual income | இரண்டு லட்சம் ரூபாய் | 200000 |
-| English | PAN | A K L P G 4 8 2 1 Q | AKLPG4821Q |
+| | Count |
+|---|---|
+| Fields | 68 (Telugu 34, Hindi 34) across SBI account opening, Bank of Baroda RTGS slip, AIIMS form |
+| Written exactly right | **61** |
+| Name written with a spelling variant ("Lakshmidevi" for "Lakshmi Devi") | 5 |
+| Address written with a spelling variant ("Kankadbagh" for "Kankarbagh", "4.12" when "four point one two" was said) | 2 |
+| Wrong number, date, PAN, IFSC or mobile written | **0** |
+| Median time per field | 2.2 s |
 
-5 of 5 correct, 2 to 4 seconds per field. The Telugu name failed on the first run (it came back in Telugu script) and the check refused to write it, which is how the transliteration step got added.
+The first run of this eval scored 49 of 68. It caught the model writing sentences into short boxes ("I am his son." for Relationship, "The girl child" for Sex), so text boxes now refuse sentences and gender maps to the form's options. The read-back before confirming exists for the variants that remain: a person hears "Lakshmidevi" and can correct it.
 
-This is synthetic speech. A test with real speakers is next, scored against fixed answers written before the run.
+This is synthetic speech. A test with real speakers is next.
 
 ## Built with
 
@@ -59,7 +60,7 @@ This is synthetic speech. A test with real speakers is next, scored against fixe
 
 ## What it can't do yet
 
-- One form (SBI account opening). Box positions come from the form's PDF text layer; scanned forms with no text layer need Sarvam's document reader, which is the next step.
+- Three forms (SBI account opening, Bank of Baroda RTGS slip, AIIMS attendant form). Box positions come from each form's PDF text layer; scanned forms with no text layer need Sarvam's document reader, which is the next step.
 - Spoken questions in 11 languages. The other 12 show the question on screen; answering by voice still works.
 - No accounts and no storage of documents. Sessions hold only the typed or spoken answers.
 - Tested on synthetic speech only so far.

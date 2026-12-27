@@ -59,6 +59,13 @@ export function checkValue(kind: FieldKind, raw: string): { ok: true; value: str
       return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(up) ? { ok: true, value: up } : { ok: false, reason: "IFSC must look like SBIN0001234" };
     case "account":
       return /^\d{9,18}$/.test(digits) ? { ok: true, value: digits } : { ok: false, reason: "account number must be 9 to 18 digits" };
+    case "gender": {
+      const g = v.toLowerCase();
+      if (/\b(female|woman|women|girl|lady|f)\b/.test(g)) return { ok: true, value: "Female" };
+      if (/\b(male|man|men|boy|gents|m)\b/.test(g)) return { ok: true, value: "Male" };
+      if (/\b(other|third gender|transgender)\b/.test(g)) return { ok: true, value: "Other" };
+      return { ok: false, reason: "say male, female or other" };
+    }
     case "derived":
       return { ok: false, reason: "this field is filled automatically" };
     case "number":
@@ -71,6 +78,9 @@ export function checkValue(kind: FieldKind, raw: string): { ok: true; value: str
     case "name":
       return /^[A-Za-z .'-]{2,80}$/.test(v) ? { ok: true, value: v } : { ok: false, reason: "name must be in English letters" };
     case "text":
+      // A form box takes a short answer; a sentence ("I am his son.") or a model talking about itself is refused.
+      if (/\b(translation|translate|the given|I am|I'm|my |he |she |underwent)\b/i.test(v) || /[.?!]$/.test(v) && v.split(" ").length > 3)
+        return { ok: false, reason: "write the short answer only, not a sentence" };
       return v.length >= 2 && v.length <= 120 ? { ok: true, value: v } : { ok: false, reason: "answer is empty or too long" };
   }
 }

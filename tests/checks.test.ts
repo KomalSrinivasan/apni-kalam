@@ -55,3 +55,19 @@ describe("amountInWords", () => {
     expect(checkValue("account", "1234").ok).toBe(false);
   });
 });
+
+describe("short answers", () => {
+  test("gender words map to the form's options", () => {
+    expect(checkValue("gender", "The girl child")).toEqual({ ok: true, value: "Female" });
+    expect(checkValue("gender", "Woman")).toEqual({ ok: true, value: "Female" });
+    expect(checkValue("gender", "The man")).toEqual({ ok: true, value: "Male" });
+    expect(checkValue("gender", "maybe").ok).toBe(false);
+  });
+  test("sentences and model chatter are refused in text boxes", () => {
+    expect(checkValue("text", "I am his son.").ok).toBe(false);
+    expect(checkValue("text", 'The translation of the given Marathi text is: "Cataract"').ok).toBe(false);
+    expect(checkValue("text", "He underwent knee replacement surgery.").ok).toBe(false);
+    expect(checkValue("text", "Knee replacement")).toEqual({ ok: true, value: "Knee replacement" });
+    expect(checkValue("text", "Son")).toEqual({ ok: true, value: "Son" });
+  });
+});

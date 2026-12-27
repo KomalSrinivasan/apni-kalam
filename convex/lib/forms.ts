@@ -1,6 +1,6 @@
 // Answer boxes found by local geometry on each blank form (pre-event spike, not in this repo).
 // box = [x0, y0, x1, y1] as fractions of the page. Questions per language live in questions.json.
-export type FieldKind = "name" | "text" | "number" | "date" | "mobile" | "pan" | "pin" | "ifsc" | "aadhaar" | "account" | "derived";
+export type FieldKind = "name" | "text" | "number" | "date" | "mobile" | "pan" | "pin" | "ifsc" | "aadhaar" | "account" | "gender" | "derived";
 // derived: written by code from another field, never asked (amount in words from Amount).
 export type FormField = { key: string; kind: FieldKind; box: [number, number, number, number] };
 
@@ -283,7 +283,7 @@ export const forms = {
   },
   {
     "key": "Sex",
-    "kind": "text",
+    "kind": "gender",
     "box": [
       0.6974,
       0.1944,
@@ -313,7 +313,7 @@ export const forms = {
   },
   {
     "key": "Sex#2",
-    "kind": "text",
+    "kind": "gender",
     "box": [
       0.6974,
       0.2161,
