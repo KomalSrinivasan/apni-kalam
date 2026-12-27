@@ -3,10 +3,10 @@
 - **Project:** Apni Kalam
 - **Event:** Build Break
 - **What it does:** Fills a paper form when you answer its questions aloud in any of 22 Indian languages or English, writing a value only if it matches the exact words you said and passes the field's format check.
-- **Live app:** https://descriptive-elk-203.convex.site
+- **Live app:** https://valuable-mandrill-612.convex.site
 - **Repo:** https://github.com/KomalSrinivasan/apni-kalam
 - **Frontend:** Convex static hosting
-- **Convex deployment:** https://descriptive-elk-203.convex.cloud
+- **Convex deployment:** https://valuable-mandrill-612.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
 - **Partner stack:** convex
 - **Convex features:** schema, indexes, queries, mutations, actions, internal functions, typed env, realtime subscriptions, static hosting, rate limiting

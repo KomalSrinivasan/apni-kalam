@@ -2,7 +2,7 @@
 
 Fill a paper form by speaking. Answer each question aloud in any of 22 Indian languages or English, and the form fills itself at the right box. Nothing is written unless it matches the words you actually said.
 
-**Live:** https://descriptive-elk-203.convex.site · **Build log:** [hackathon.md](hackathon.md) · **For judges:** [docs/JUDGES.md](docs/JUDGES.md)
+**Live:** https://valuable-mandrill-612.convex.site · **Build log:** [hackathon.md](hackathon.md) · **For judges:** [docs/JUDGES.md](docs/JUDGES.md)
 
 ## Why
 

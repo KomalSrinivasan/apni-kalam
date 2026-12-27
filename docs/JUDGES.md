@@ -2,7 +2,7 @@
 
 ## 1 minute
 
-1. Open https://descriptive-elk-203.convex.site and pick తెలుగు (or any language).
+1. Open https://valuable-mandrill-612.convex.site and pick తెలుగు (or any language).
 2. Press 🎤 Answer and say a mobile number in that language. Watch it land in the Mobile box. Hover it to see the words it came from.
 3. Type `12345` in the same field. It is refused with the reason, and the earlier value stays.
 
