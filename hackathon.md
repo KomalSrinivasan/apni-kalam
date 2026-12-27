@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
 - **Started:** 2026-12-25T07:26:09Z
-- **Last updated:** 2026-12-27T06:28:24Z
+- **Last updated:** 2026-12-27T07:17:29Z
 
 ## Partner evidence
 
@@ -54,3 +54,9 @@ Moved to a production Convex deployment on the team account (the first, temporar
 
 ### 2026-12-27 - 0b40ee0
 Sentry React SDK on the live site: browser errors and 20% of page traces, with `dataCollection` locked down (no user info, cookies, bodies, query params or AI inputs, since answers hold PAN and phone numbers). Unexpected failures are captured with the step that failed. A test event reached the Sentry project after deploy.
+
+### 2026-12-27 - 17babcf
+Added the Bank of Baroda RTGS/NEFT slip and the AIIMS attendant form with a form picker, and their questions in 22 languages. On the RTGS slip the amount in words is computed by code from the confirmed amount (Indian numbering) and can never be typed or spoken in. Account numbers are checked for 9 to 18 digits.
+
+### 2026-12-27 - 36bae8b
+Ran a synthetic eval over all 68 fields of the three forms in Telugu and Hindi against production (`scripts/eval_synthetic.mjs`, truth fixed in `eval/truth.json`). First run 49 of 68: it caught sentences written into short boxes. Text boxes now refuse sentence-like values, gender maps to Male, Female or Other. Second run: 61 exact, 5 name spelling variants, 2 address variants, 0 wrong numbers, dates or codes, median 2.2 s per field. 17 tests.
