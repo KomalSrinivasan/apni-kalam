@@ -49,6 +49,7 @@ This is synthetic speech. A test with real speakers is next, scored against fixe
 | Partner | What it does here | Where |
 |---|---|---|
 | Convex | Sessions and answers, the live form query that the watch link subscribes to, Sarvam calls in actions, static hosting, rate limiting | `convex/schema.ts`, `convex/sessions.ts`, `convex/voice.ts`, `convex/convex.config.ts` |
+| Sentry | Browser errors and latency, tagged by the step that failed. User info, cookies, request bodies and AI inputs are switched off because answers hold PAN and phone numbers | `src/main.tsx`, `src/App.tsx` |
 | Sarvam Saaras v4 | Speech to text in 23 languages | `convex/voice.ts` (`transcribe`) |
 | sarvam-105b | Value plus quote, strict JSON schema | `convex/voice.ts` (`propose`) |
 | Sarvam Translate / Transliterate | Questions in 22 languages; values to English letters | `scripts/translate_questions.py`, `convex/voice.ts` (`toEnglish`) |

@@ -8,7 +8,7 @@
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://valuable-mandrill-612.convex.cloud
 - **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
-- **Partner stack:** convex
+- **Partner stack:** convex, sentry
 - **Convex features:** schema, indexes, queries, mutations, actions, internal functions, typed env, realtime subscriptions, static hosting, rate limiting
 - **Auth:** none
 - **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
@@ -18,6 +18,7 @@
 ## Partner evidence
 
 - **Convex:** sessions and answers tables, live form query, Sarvam calls in actions, static hosting and rate limiter components (`convex/schema.ts`, `convex/sessions.ts`, `convex/voice.ts`, `convex/convex.config.ts`)
+- **Sentry:** browser error and latency reporting with user info, cookies, bodies, query params and AI inputs turned off; failed Sarvam steps are tagged by step (`src/main.tsx`, `src/App.tsx`, `package.json`)
 
 ## Log
 
