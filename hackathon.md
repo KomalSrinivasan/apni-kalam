@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
 - **Started:** 2026-12-25T07:26:09Z
-- **Last updated:** 2026-12-27T06:00:44Z
+- **Last updated:** 2026-12-27T06:02:06Z
 
 ## Partner evidence
 
@@ -44,3 +44,6 @@ Added "What does this mean?": sarvam-105b explains the current field in two simp
 
 ### 2026-12-27 - d1cf3e6
 A relative on the watch link can press ⚑ on any filled field; it is unconfirmed and the speaker is told to check it again (`flag` mutation, `flagged` on answers). The downloaded form now has a proof page listing every value with the exact words it came from, voice or typed, and the time. 11 tests.
+
+### 2026-12-27 - 33168c5
+Renamed from Bolke Bharo to Apni Kalam ("your own pen") after finding another public project with the earlier name and a similar pitch. Repo moved to github.com/KomalSrinivasan/apni-kalam; GitHub redirects the old link.
