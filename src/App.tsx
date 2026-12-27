@@ -171,6 +171,8 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
   const answer = useAction(api.voice.answer);
   const speak = useAction(api.voice.speak);
   const typeAnswer = useMutation(api.sessions.typeAnswer);
+  const explainField = useAction(api.voice.explain);
+  const [explained, setExplained] = useState<{ key: string; text: string } | null>(null);
   const confirm = useMutation(api.sessions.confirm);
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -218,6 +220,12 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
           {busy === "Recording" ? "■ Stop" : "🎤 Answer"}
         </button>
       </div>
+      <button className="text-sm underline" disabled={!!busy} onClick={() => void run("Explaining", async () => {
+        const text = await explainField({ field: field.key, lang });
+        setExplained({ key: field.key, text });
+        if (voice) await play(text);
+      })}>❓ What does this mean?</button>
+      {explained?.key === field.key && <p className="rounded bg-amber-50 p-2 text-sm" dir="auto">{explained.text}</p>}
       {busy && <p className="text-sm text-stone-600">{busy}...</p>}
       {engine && !busy && <p className="text-xs text-stone-500">Voice: {engine === "latest" ? "Sarvam's latest TTS model" : "Sarvam Bulbul v4 Flash"}</p>}
       {err && <p className="text-sm text-red-700">{err}</p>}
