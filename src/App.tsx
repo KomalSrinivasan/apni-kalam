@@ -101,7 +101,7 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
           <p>Watching live. Fields turn yellow when heard and green when the speaker confirms them. If something looks wrong, press ⚑ and they will be asked to check it again.</p>
         ) : (
           <>
-            <Turn id={id} lang={data.session.lang as Lang} voice={data.voice} confirmPhrase={data.confirmPhrase} field={data.fields[active]} onNext={() => {
+            <Turn id={id} formTitle={data.title} lang={data.session.lang as Lang} voice={data.voice} confirmPhrase={data.confirmPhrase} field={data.fields[active]} onNext={() => {
               let n = (active + 1) % data.fields.length;
               while (!askable(n)) n = (n + 1) % data.fields.length;
               setActive(n);
@@ -117,7 +117,7 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
               {f.answer?.confirmed ? "✓" : f.answer?.value ? "•" : "○"} {f.key}
               {f.answer?.value && <span className="text-stone-600">: {f.answer.value}{f.answer.quote && ` ← "${f.answer.quote}"`}</span>}
               {f.answer?.flagged && <span className="ml-1 text-red-700">⚑ check again</span>}
-              {watch && f.answer?.value && !f.answer.flagged && (
+              {watch && f.answer?.value && !f.answer.flagged && f.kind !== "derived" && (
                 <button className="ml-2 text-xs text-red-700 underline" onClick={() => void flag({ sessionId: id, field: f.key })}>⚑ Ask to check</button>
               )}
             </li>
@@ -164,7 +164,7 @@ async function downloadFilled(image: string, fields: FieldRow[]) {
   y += line * 1.5;
   for (const f of rows) {
     const t = new Date(f.answer!._creationTime).toLocaleString("en-IN");
-    o.fillText(`${f.key}: ${f.answer!.value}   said: "${f.answer!.quote ?? ""}"   (${f.answer!.source}, ${t})`, pad, y, out.width - pad * 2);
+    o.fillText(`${f.key}: ${f.answer!.value}   said: "${f.answer!.quote ?? ""}"   (${f.kind === "derived" ? "computed by code" : f.answer!.source}, ${t})`, pad, y, out.width - pad * 2);
     y += line;
   }
   const a = document.createElement("a");
@@ -208,7 +208,7 @@ function SafeToSign({ lang, voice, fields, image, complete }: { lang: Lang; voic
   );
 }
 
-function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessions">; lang: Lang; voice: boolean; confirmPhrase: string; field: FieldRow; onNext: () => void }) {
+function Turn({ id, formTitle, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessions">; formTitle: string; lang: Lang; voice: boolean; confirmPhrase: string; field: FieldRow; onNext: () => void }) {
   const answer = useAction(api.voice.answer);
   const speak = useAction(api.voice.speak);
   const typeAnswer = useMutation(api.sessions.typeAnswer);
@@ -263,7 +263,7 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
         </button>
       </div>
       <button className="text-sm underline" disabled={!!busy} onClick={() => void run("Explaining", async () => {
-        const text = await explainField({ field: field.key, lang });
+        const text = await explainField({ field: field.key, lang, formTitle });
         setExplained({ key: field.key, text });
         if (voice) await play(text);
       })}>❓ What does this mean?</button>

@@ -133,8 +133,8 @@ export const speak = action({
 
 /** Explain a form field in plain words, in the user's language, for people who do not know what it asks. */
 export const explain = action({
-  args: { field: v.string(), lang },
-  handler: async (ctx, { field: label, lang }): Promise<string> => {
+  args: { field: v.string(), lang, formTitle: v.optional(v.string()) },
+  handler: async (ctx, { field: label, lang, formTitle }): Promise<string> => {
     const l = language(lang);
     if (!l) throw new ConvexError("unsupported language");
     if (!(await ctx.runMutation(internal.sessions.takeCall, {}))) throw new ConvexError("Demo is busy, try again in a minute.");
@@ -146,8 +146,8 @@ export const explain = action({
         temperature: 0.3,
         max_tokens: 200,
         messages: [
-          { role: "system", content: `You help someone with little schooling fill an Indian bank form. Explain what the field asks in two short, simple sentences in ${l.name}, written in ${l.name} script, with one example answer. No English except the field name.` },
-          { role: "user", content: `Field on the SBI account opening form: "${label}"` },
+          { role: "system", content: `You help someone with little schooling fill an Indian form. Explain what the field asks in two short, simple sentences in ${l.name}, written in ${l.name} script, with one example answer. No English except the field name.` },
+          { role: "user", content: `Field "${label.replace(/#\d+$/, "")}" on the form: ${(formTitle ?? "an Indian bank form").slice(0, 80)}` },
         ],
       }),
     });
