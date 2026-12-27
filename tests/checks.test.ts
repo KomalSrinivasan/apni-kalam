@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { checkValue, quoteInTranscript } from "../convex/lib/checks";
+import { amountInWords, checkValue, quoteInTranscript } from "../convex/lib/checks";
 
 describe("quoteInTranscript", () => {
   test("finds the quote across spacing and punctuation", () => {
@@ -36,5 +36,22 @@ describe("checkValue", () => {
     expect(checkValue("pin", "522 002")).toEqual({ ok: true, value: "522002" });
     expect(checkValue("number", "1,80,000")).toEqual({ ok: true, value: "180000" });
     expect(checkValue("name", "లక్ష్మీ").ok).toBe(false);
+  });
+});
+
+describe("amountInWords", () => {
+  test("Indian numbering as banks write it", () => {
+    expect(amountInWords(250000)).toBe("Two lakh fifty thousand rupees only");
+    expect(amountInWords(300000)).toBe("Three lakh rupees only");
+    expect(amountInWords(12_34_56_789)).toBe("Twelve crore thirty four lakh fifty six thousand seven hundred eighty nine rupees only");
+    expect(amountInWords(1005)).toBe("One thousand five rupees only");
+  });
+  test("refuses what a slip cannot hold", () => {
+    expect(amountInWords(0)).toBe("");
+    expect(amountInWords(12.5)).toBe("");
+  });
+  test("account numbers", () => {
+    expect(checkValue("account", "3154 0100 0078 23")).toEqual({ ok: true, value: "31540100007823" });
+    expect(checkValue("account", "1234").ok).toBe(false);
   });
 });

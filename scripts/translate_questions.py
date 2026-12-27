@@ -17,6 +17,27 @@ EN = {
     "Mobile No.": "Please tell your mobile number.",
     "Date": "What is today's date?",
     "_confirm": "Is this correct?",
+    "Branch": "Which bank branch are you sending the money from?",
+    "Sender's a/c no of base branch": "Please tell your bank account number.",
+    "Name of a/c holder (sender)": "Please tell the account holder's full name.",
+    "Favouring/beneficiary (Name)": "Who are you sending the money to? Please tell their full name.",
+    "Receiving Bank Name:": "Which bank does the receiver have their account in?",
+    "Receiving Branch IFS Code:": "Please tell the IFSC code of the receiver's branch.",
+    "Beneficiary a/c no:": "Please tell the receiver's account number.",
+    "Amount": "How much money are you sending, in rupees?",
+    "Tel/Mob No.": "Please tell your mobile number.",
+    "Name of applicant": "Please tell your full name.",
+    "Age": "How old are you?",
+    "Sex": "Are you male, female or other?",
+    "Name of the patient": "Please tell the patient's full name.",
+    "Age#2": "How old is the patient?",
+    "Sex#2": "Is the patient male, female or other?",
+    "Relationship with the patient": "How are you related to the patient?",
+    "Diagnosis": "What is the patient being treated for?",
+    "Date of admission": "On what date was the patient admitted?",
+    "Address": "Please tell your full address with PIN code.",
+    "Contact No": "Please tell your mobile number.",
+    "ID Proof No": "Please tell the number on your ID proof, such as Aadhaar.",
 }
 LANGS = ["hi-IN", "bn-IN", "te-IN", "ta-IN", "kn-IN", "ml-IN", "mr-IN", "gu-IN", "pa-IN", "od-IN", "as-IN", "ur-IN",
          "ne-IN", "kok-IN", "ks-IN", "sd-IN", "sa-IN", "sat-IN", "mni-IN", "brx-IN", "mai-IN", "doi-IN"]
@@ -37,14 +58,19 @@ def translate(text, lang, k):
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and attempt < 3: time.sleep(2 ** attempt * 2); continue
             raise SystemExit(f"{lang}: HTTP {e.code} {e.read()[:200]!r}")
+        except (urllib.error.URLError, TimeoutError):
+            if attempt < 3: time.sleep(2 ** attempt * 2); continue
+            raise
 
 def main():
-    k = key(); out = {"en-IN": EN}
-    path = ROOT / "convex/lib/questions.json"
-    if path.exists(): out.update(json.loads(path.read_text()))
+    k = key(); path = ROOT / "convex/lib/questions.json"
+    out = json.loads(path.read_text()) if path.exists() else {}
+    out["en-IN"] = EN
     for lang in LANGS:
-        if lang in out and set(out[lang]) == set(EN): continue  # resume
-        out[lang] = {f: translate(t, lang, k) for f, t in EN.items()}
+        have = out.get(lang, {})
+        missing = {f: t for f, t in EN.items() if f not in have}
+        if not missing: continue  # resume: translate only new questions
+        out[lang] = {**have, **{f: translate(t, lang, k) for f, t in missing.items()}}
         print(lang, out[lang]["Name"]); time.sleep(1)  # ponytail: ~12 calls/lang, stays under 60 req/min
         path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")
     path.write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n")

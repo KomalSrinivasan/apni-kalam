@@ -2,7 +2,7 @@ import { v } from "convex/values";
 import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
 import { lang } from "./schema";
 import { forms, type FormId } from "./lib/forms";
-import { checkValue } from "./lib/checks";
+import { amountInWords, checkValue } from "./lib/checks";
 import { language } from "./lib/languages";
 import questions from "./lib/questions.json";
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
@@ -49,6 +49,13 @@ export const get = query({
         return { ...f, ask: q[f.key] ?? f.key, answer, rejected };
       }),
     );
+    // Derived fields are written by code, never by the model: amount in words follows the confirmed Amount.
+    const amount = fields.find((f) => f.key === "Amount")?.answer;
+    for (const f of fields) {
+      if (f.kind !== "derived" || !amount?.value) continue;
+      const words = amountInWords(Number(amount.value));
+      if (words) f.answer = { ...amount, value: words, quote: `computed from ${amount.value}`, source: "typed" as const };
+    }
     return { session, title: form.title, image: form.image, fields, confirmPhrase: q._confirm, voice: !!language(session.lang)?.voice };
   },
 });
@@ -59,7 +66,9 @@ export const typeAnswer = mutation({
   handler: async (ctx, { sessionId, field: key, text }) => {
     const session = await ctx.db.get("sessions", sessionId);
     if (!session) throw new Error("no session");
-    const r = checkValue(field(session.formId, key).kind, text);
+    const f = field(session.formId, key);
+    if (f.kind === "derived") throw new Error("derived fields are computed");
+    const r = checkValue(f.kind, text);
     await ctx.db.insert("answers", {
       sessionId, field: key, transcript: text, source: "typed", confirmed: false,
       ...(r.ok ? { value: r.value, quote: text } : { reason: r.reason }),

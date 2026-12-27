@@ -57,6 +57,10 @@ export function checkValue(kind: FieldKind, raw: string): { ok: true; value: str
       return /^[A-Z]{5}\d{4}[A-Z]$/.test(up) ? { ok: true, value: up } : { ok: false, reason: "PAN must look like ABCDE1234F" };
     case "ifsc":
       return /^[A-Z]{4}0[A-Z0-9]{6}$/.test(up) ? { ok: true, value: up } : { ok: false, reason: "IFSC must look like SBIN0001234" };
+    case "account":
+      return /^\d{9,18}$/.test(digits) ? { ok: true, value: digits } : { ok: false, reason: "account number must be 9 to 18 digits" };
+    case "derived":
+      return { ok: false, reason: "this field is filled automatically" };
     case "number":
       return digits.length > 0 && digits.length <= 12 ? { ok: true, value: String(Number(digits)) } : { ok: false, reason: "need a number" };
     case "date": {
@@ -69,4 +73,25 @@ export function checkValue(kind: FieldKind, raw: string): { ok: true; value: str
     case "text":
       return v.length >= 2 && v.length <= 120 ? { ok: true, value: v } : { ok: false, reason: "answer is empty or too long" };
   }
+}
+
+const ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
+  "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+const TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+const below100 = (n: number) => (n < 20 ? ONES[n] : `${TENS[Math.floor(n / 10)]}${n % 10 ? ` ${ONES[n % 10]}` : ""}`);
+const below1000 = (n: number) =>
+  n < 100 ? below100(n) : `${ONES[Math.floor(n / 100)]} hundred${n % 100 ? ` ${below100(n % 100)}` : ""}`;
+
+/** Rupees in words, Indian numbering (lakh, crore), as written on bank slips: "Two lakh fifty thousand rupees only". */
+export function amountInWords(rupees: number): string {
+  if (!Number.isInteger(rupees) || rupees < 1 || rupees > 999_99_99_999) return "";
+  const parts: string[] = [];
+  const crore = Math.floor(rupees / 1_00_00_000), lakh = Math.floor(rupees / 1_00_000) % 100;
+  const thousand = Math.floor(rupees / 1000) % 100, rest = rupees % 1000;
+  if (crore) parts.push(`${below1000(crore)} crore`);
+  if (lakh) parts.push(`${below100(lakh)} lakh`);
+  if (thousand) parts.push(`${below100(thousand)} thousand`);
+  if (rest) parts.push(below1000(rest));
+  const w = `${parts.join(" ")} rupees only`;
+  return w[0].toUpperCase() + w.slice(1);
 }

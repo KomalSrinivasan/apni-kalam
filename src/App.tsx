@@ -5,6 +5,7 @@ import * as Sentry from "@sentry/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { languages, type Lang } from "../convex/lib/languages";
+import { forms, type FormId } from "../convex/lib/forms";
 
 type Route = { page: "home" } | { page: "fill" | "watch"; id: Id<"sessions"> };
 
@@ -33,13 +34,22 @@ export default function App() {
 
 function Home() {
   const create = useMutation(api.sessions.create);
+  const [formId, setFormId] = useState<FormId>("sbi_aof");
   const start = async (lang: Lang) => {
-    const id = await create({ formId: "sbi_aof", lang });
+    const id = await create({ formId, lang });
     location.hash = `#/fill/${id}`;
   };
   return (
     <div className="space-y-4">
-      <p>Pick your language. The form asks one question at a time; answer aloud, hear it read back, then confirm.</p>
+      <p>Pick a form, then your language. The form asks one question at a time; answer aloud, hear it read back, then confirm.</p>
+      <div className="flex flex-wrap gap-2">
+        {(Object.keys(forms) as FormId[]).map((f) => (
+          <button key={f} onClick={() => setFormId(f)}
+            className={`rounded border px-3 py-2 ${f === formId ? "border-orange-700 bg-orange-50 font-semibold" : "border-stone-300 bg-white"}`}>
+            {forms[f].title}
+          </button>
+        ))}
+      </div>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
         {languages.map((l) => (
           <button key={l.code} className="rounded bg-orange-700 px-3 py-3 text-white" onClick={() => void start(l.code)}>
@@ -56,6 +66,7 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
   const data = useQuery(api.sessions.get, { sessionId: id });
   const flag = useMutation(api.sessions.flag);
   const [active, setActive] = useState(0);
+  const askable = (i: number) => data?.fields[i]?.kind !== "derived";
   if (data === undefined) return <p>Loading...</p>;
   if (data === null) return <p>Session not found.</p>;
   const done = data.fields.filter((f) => f.answer?.confirmed).length;
@@ -70,7 +81,7 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
             <button
               key={f.key}
               title={a?.quote ? `You said: "${a.quote}"` : f.key}
-              onClick={() => !watch && setActive(i)}
+              onClick={() => !watch && askable(i) && setActive(i)}
               className={`absolute flex items-center overflow-hidden px-1 text-left font-mono leading-none ${
                 i === active && !watch ? "ring-2 ring-orange-600" : ""
               } ${a?.value ? (a.confirmed ? "bg-green-100/70 text-blue-900" : "bg-yellow-100/80 text-blue-900") : "bg-orange-200/30"}`}
@@ -90,7 +101,11 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
           <p>Watching live. Fields turn yellow when heard and green when the speaker confirms them. If something looks wrong, press ⚑ and they will be asked to check it again.</p>
         ) : (
           <>
-            <Turn id={id} lang={data.session.lang as Lang} voice={data.voice} confirmPhrase={data.confirmPhrase} field={data.fields[active]} onNext={() => setActive((active + 1) % data.fields.length)} />
+            <Turn id={id} lang={data.session.lang as Lang} voice={data.voice} confirmPhrase={data.confirmPhrase} field={data.fields[active]} onNext={() => {
+              let n = (active + 1) % data.fields.length;
+              while (!askable(n)) n = (n + 1) % data.fields.length;
+              setActive(n);
+            }} />
             <p className="text-sm">
               Share with family to watch live: <a className="underline" href={`#/watch/${id}`} target="_blank">watch link</a>
             </p>

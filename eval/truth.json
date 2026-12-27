@@ -1,0 +1,16 @@
+{
+  "_note": "Fictional personas only. Speakers read these values aloud in Telugu or Hindi; no real personal data. Keys are field labels from spike/fields/*.json; repeated labels get #2. Fields bank or hospital staff fill (branch code, account no. assigned by bank, OPD no., bed no.) are left out.",
+  "personas": {
+    "lakshmi": {
+      "sbi_aof": {"Name": "Lakshmi Devi Gorantla", "Date of Birth": "14/08/1971", "No. of Dependents": "3", "Country Name": "India", "Citizenship": "Indian", "Organization's Name": "Sri Sai Tailoring", "Designation/Profession": "Tailor", "Annual Income Rs.": "180000", "PAN": "AKLPG4821Q", "Mobile No.": "9849012345", "Date": "28/12/2026"},
+      "bob_rtgs": {"Branch": "Guntur Main", "Date": "28/12/2026", "Sender's a/c no of base branch": "31540100007823", "Name of a/c holder (sender)": "Lakshmi Devi Gorantla", "Favouring/beneficiary (Name)": "Ravi Kumar Gorantla", "Receiving Bank Name:": "State Bank of India", "Receiving Branch IFS Code:": "SBIN0000952", "Beneficiary a/c no:": "20118745632", "Amount": "250000", "Total amount in words": "Two lakh fifty thousand rupees only", "Tel/Mob No.": "9849012345", "PAN": "AKLPG4821Q"},
+      "aiims_dharamshala": {"Date": "28/12/2026", "Name of applicant": "Lakshmi Devi Gorantla", "Age": "55", "Sex": "Female", "Name of the patient": "Venkata Rao Gorantla", "Age#2": "61", "Sex#2": "Male", "Relationship with the patient": "Wife", "Diagnosis": "Knee replacement", "Address": "4-12 Brodipet, Guntur, Andhra Pradesh 522002", "Contact No": "9849012345", "ID Proof No": "4821 7736 1029"}
+    },
+    "suresh": {
+      "sbi_aof": {"Name": "Suresh Kumar Yadav", "Date of Birth": "02/03/1988", "No. of Dependents": "2", "Country Name": "India", "Citizenship": "Indian", "Organization's Name": "Yadav Dairy Farm", "Designation/Profession": "Farmer", "Annual Income Rs.": "320000", "PAN": "BQRPY7310K", "Mobile No.": "9123456780", "Date": "28/12/2026"},
+      "bob_rtgs": {"Branch": "Patna City", "Date": "28/12/2026", "Sender's a/c no of base branch": "47210100015590", "Name of a/c holder (sender)": "Suresh Kumar Yadav", "Favouring/beneficiary (Name)": "Anita Yadav", "Receiving Bank Name:": "Punjab National Bank", "Receiving Branch IFS Code:": "PUNB0123400", "Beneficiary a/c no:": "0123000100045678", "Amount": "300000", "Total amount in words": "Three lakh rupees only", "Tel/Mob No.": "9123456780", "PAN": "BQRPY7310K"},
+      "aiims_dharamshala": {"Date": "28/12/2026", "Name of applicant": "Suresh Kumar Yadav", "Age": "38", "Sex": "Male", "Name of the patient": "Ram Pyari Yadav", "Age#2": "64", "Sex#2": "Female", "Relationship with the patient": "Son", "Diagnosis": "Cataract surgery", "Address": "Ward 7, Kankarbagh, Patna, Bihar 800020", "Contact No": "9123456780", "ID Proof No": "7310 5521 8846"}
+    }
+  },
+  "derived": {"bob_rtgs": ["Total amount in words"]}
+}

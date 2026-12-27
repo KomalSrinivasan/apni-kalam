@@ -38,3 +38,12 @@ test("a relative's flag unconfirms the field until the speaker confirms again", 
   pan = (await t.query(api.sessions.get, { sessionId }))!.fields.find((f) => f.key === "PAN")!;
   expect(pan.answer).toMatchObject({ confirmed: true, flagged: false });
 });
+
+test("RTGS amount in words is written by code from the amount, and cannot be typed", async () => {
+  const t = convexTest(schema, modules);
+  const sessionId = await t.mutation(api.sessions.create, { formId: "bob_rtgs", lang: "hi-IN" });
+  await t.mutation(api.sessions.typeAnswer, { sessionId, field: "Amount", text: "2,50,000" });
+  const words = (await t.query(api.sessions.get, { sessionId }))!.fields.find((f) => f.key === "Total amount in words")!;
+  expect(words.answer?.value).toBe("Two lakh fifty thousand rupees only");
+  await expect(t.mutation(api.sessions.typeAnswer, { sessionId, field: "Total amount in words", text: "Ten lakh" })).rejects.toThrow();
+});
