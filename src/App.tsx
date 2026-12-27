@@ -22,7 +22,7 @@ export default function App() {
   return (
     <main className="mx-auto max-w-6xl p-4">
       <header className="mb-4 flex items-baseline gap-3">
-        <a href="#/" className="text-2xl font-bold">Bolke Bharo</a>
+        <a href="#/" className="text-2xl font-bold">Apni Kalam</a>
         <span className="text-stone-600">fill a paper form by speaking any Indian language or English</span>
       </header>
       {route.page === "home" ? <Home /> : <Form id={route.id} watch={route.page === "watch"} />}
@@ -143,7 +143,7 @@ async function downloadFilled(image: string, fields: FieldRow[]) {
   o.fillStyle = "#111"; o.textBaseline = "top";
   o.font = "bold 24px system-ui, sans-serif";
   let y = c.height + pad;
-  o.fillText("Bolke Bharo proof page: each value and the exact words it came from", pad, y);
+  o.fillText("Apni Kalam proof page: each value and the exact words it came from", pad, y);
   o.font = "20px system-ui, 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif";
   y += line * 1.5;
   for (const f of rows) {
@@ -153,7 +153,7 @@ async function downloadFilled(image: string, fields: FieldRow[]) {
   }
   const a = document.createElement("a");
   a.href = out.toDataURL("image/png");
-  a.download = "bolke-bharo-filled-form.png";
+  a.download = "apni-kalam-filled-form.png";
   a.click();
 }
 

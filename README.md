@@ -1,4 +1,4 @@
-# Bolke Bharo
+# Apni Kalam (your own pen)
 
 Fill a paper form by speaking. Answer each question aloud in any of 22 Indian languages or English, and the form fills itself at the right box. Nothing is written unless it matches the words you actually said.
 
@@ -8,7 +8,7 @@ Fill a paper form by speaking. Answer each question aloud in any of 22 Indian la
 
 Millions of people in India sign bank, hospital and government forms they cannot read, because the forms are in English. Someone else fills them in. Whoever holds the pen controls the form, and that is how account-opening and loan forms get used against the people who sign them.
 
-Bolke Bharo gives the pen back. You speak, you hear every value read back in your own language, and you sign only when all of it is what you said.
+Apni Kalam gives the pen back. You speak, you hear every value read back in your own language, and you sign only when all of it is what you said.
 
 ## What it does
 
