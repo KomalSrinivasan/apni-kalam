@@ -31,6 +31,7 @@ type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
   readonly SARVAM_API_KEY: string | undefined;
+  readonly SARVAM_TTS_BETA_MODEL: string | undefined;
 };
 
 /**

@@ -9,6 +9,8 @@ const app = defineApp({
   httpPrefix: "/api",
   env: {
     SARVAM_API_KEY: v.optional(v.string()),
+    // Sarvam's latest TTS model (pre-release). Its id stays in the dashboard, not the repo, at Sarvam's request.
+    SARVAM_TTS_BETA_MODEL: v.optional(v.string()),
   },
 });
 

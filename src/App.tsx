@@ -114,6 +114,7 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
+  const [engine, setEngine] = useState<"latest" | "flash" | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
 
   const run = async (label: string, fn: () => Promise<unknown>) => {
@@ -122,8 +123,9 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
   };
   const play = (text: string) =>
     run("Speaking", async () => {
-      const b64 = await speak({ text, lang });
-      await new Audio(`data:audio/wav;base64,${b64}`).play();
+      const r = await speak({ text, lang });
+      setEngine(r.engine);
+      await new Audio(`data:audio/wav;base64,${r.audio}`).play();
     });
 
   const toggleRecord = async () => {
@@ -156,6 +158,7 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
         </button>
       </div>
       {busy && <p className="text-sm text-stone-600">{busy}...</p>}
+      {engine && !busy && <p className="text-xs text-stone-500">Voice: {engine === "latest" ? "Sarvam's latest TTS model" : "Sarvam Bulbul v4 Flash"}</p>}
       {err && <p className="text-sm text-red-700">{err}</p>}
       {field.rejected && <p className="text-sm text-red-700">Not written: {field.rejected.reason}. Please answer again.{field.rejected.transcript && ` Heard: "${field.rejected.transcript}"`}</p>}
       {a?.value && (

@@ -105,18 +105,26 @@ export const answer = action({
   },
 });
 
-/** Bulbul v4 Flash: speak a question or a read-back. Returns base64 audio. */
+/** Speak a question or read-back. Tries Sarvam's latest TTS model, falls back to Bulbul v4 Flash. */
 export const speak = action({
   args: { text: v.string(), lang },
-  handler: async (ctx, { text, lang }) => {
-    const voice = language(lang)?.voice;
-    if (!voice) throw new ConvexError("Spoken questions are not available in this language yet. Read the question on screen.");
+  handler: async (ctx, { text, lang }): Promise<{ audio: string; engine: "latest" | "flash" }> => {
+    const l = language(lang);
+    if (!l?.voice) throw new ConvexError("Spoken questions are not available in this language yet. Read the question on screen.");
     if (!(await ctx.runMutation(internal.sessions.takeCall, {}))) throw new ConvexError("Demo is busy, try again in a minute.");
-    const r = await sarvam("/text-to-speech", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ text: text.slice(0, 2500), language_code: lang, model: "bulbul:v4-flash", speaker: voice }),
-    });
-    return r.audios[0] as string;
+    const tts = (model: string, speaker: string, limit: number) =>
+      sarvam("/text-to-speech", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: text.slice(0, limit), language_code: lang, model, speaker }),
+      });
+    if (env.SARVAM_TTS_BETA_MODEL && l.betaVoice) {
+      try {
+        return { audio: (await tts(env.SARVAM_TTS_BETA_MODEL, l.betaVoice, 500)).audios[0], engine: "latest" };
+      } catch (e) {
+        console.warn("latest TTS failed, using Flash", String(e).slice(0, 200));
+      }
+    }
+    return { audio: (await tts("bulbul:v4-flash", l.voice, 2500)).audios[0], engine: "flash" };
   },
 });
