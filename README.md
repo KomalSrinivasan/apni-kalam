@@ -1,40 +1,73 @@
-# Welcome to your Convex + React (Vite) app
+# Bolke Bharo
 
-This is a [Convex](https://convex.dev/) project created with [`npm create convex`](https://www.npmjs.com/package/create-convex).
+Fill a paper form by speaking. Answer each question aloud in any of 22 Indian languages or English, and the form fills itself at the right box. Nothing is written unless it matches the words you actually said.
 
-After the initial setup (<2 minutes) you'll have a working full-stack app using:
+**Live:** https://descriptive-elk-203.convex.site · **Build log:** [hackathon.md](hackathon.md) · **For judges:** [docs/JUDGES.md](docs/JUDGES.md)
 
-- Convex as your backend (database, server logic)
-- [React](https://react.dev/) as your frontend (web page interactivity)
-- [Vite](https://vitest.dev/) for optimized web hosting
-- [Tailwind](https://tailwindcss.com/) for building great looking accessible UI
+## Why
 
-## Get started
+Millions of people in India sign bank, hospital and government forms they cannot read, because the forms are in English. Someone else fills them in. Whoever holds the pen controls the form, and that is how account-opening and loan forms get used against the people who sign them.
 
-If you just cloned this codebase and didn't use `npm create convex`, run:
+Bolke Bharo gives the pen back. You speak, you hear every value read back in your own language, and you sign only when all of it is what you said.
 
-```
+## What it does
+
+1. Pick a language. The SBI account opening form opens with its 11 fields you fill yourself.
+2. Each question is asked in your language. Press the mic and answer the way you would to a clerk: "naa mobile number 98490 12345".
+3. The value appears in its box on the form. Hover it to see the exact words it came from.
+4. Hear it read back, confirm, move on. A relative can watch the form fill live from a link.
+5. Before signing, hear every value read back once more, then download the filled form to print.
+
+## How the AI is kept honest
+
+The model proposes, plain code decides.
+
+- Sarvam **Saaras v4** turns the spoken answer into text.
+- **sarvam-105b** returns `{value, quote}`: the value for the form and the exact words it came from.
+- `convex/lib/checks.ts` writes the value only if the quote really is in the transcript **and** the value passes its field check: 10-digit mobile starting 6-9, PAN `ABCDE1234F`, IFSC `SBIN0001234`, 6-digit PIN, a real calendar date, Aadhaar with its Verhoeff checksum.
+- Anything that fails is shown as "Not written: reason, please answer again". It is never guessed, and a failed retry never erases a value you already confirmed.
+
+## Results so far
+
+Real-voice test, `node scripts/voice_e2e.mjs`: Sarvam's TTS speaks five answers, the audio goes through the live app's own action.
+
+| Language | Field | Said | Written |
+|---|---|---|---|
+| Telugu | Mobile | నా మొబైల్ నంబర్ 98490 12345 | 9849012345 |
+| Telugu | Name | నా పేరు లక్ష్మీ దేవి గోరంట్ల | Lakshmidevi Gorantla |
+| Hindi | Date of birth | चौदह अगस्त उन्नीस सौ इकहत्तर | 14/08/1971 |
+| Tamil | Annual income | இரண்டு லட்சம் ரூபாய் | 200000 |
+| English | PAN | A K L P G 4 8 2 1 Q | AKLPG4821Q |
+
+5 of 5 correct, 2 to 4 seconds per field. The Telugu name failed on the first run (it came back in Telugu script) and the check refused to write it, which is how the transliteration step got added.
+
+This is synthetic speech. A test with real speakers is next, scored against fixed answers written before the run.
+
+## Built with
+
+| Partner | What it does here | Where |
+|---|---|---|
+| Convex | Sessions and answers, the live form query that the watch link subscribes to, Sarvam calls in actions, static hosting, rate limiting | `convex/schema.ts`, `convex/sessions.ts`, `convex/voice.ts`, `convex/convex.config.ts` |
+| Sarvam Saaras v4 | Speech to text in 23 languages | `convex/voice.ts` (`transcribe`) |
+| sarvam-105b | Value plus quote, strict JSON schema | `convex/voice.ts` (`propose`) |
+| Sarvam Translate / Transliterate | Questions in 22 languages; values to English letters | `scripts/translate_questions.py`, `convex/voice.ts` (`toEnglish`) |
+| Sarvam's latest TTS model, Bulbul v4 Flash | Questions and read-backs in 11 languages, Flash as fallback | `convex/voice.ts` (`speak`) |
+
+## What it can't do yet
+
+- One form (SBI account opening). Box positions come from the form's PDF text layer; scanned forms with no text layer need Sarvam's document reader, which is the next step.
+- Spoken questions in 11 languages. The other 12 show the question on screen; answering by voice still works.
+- No accounts and no storage of documents. Sessions hold only the typed or spoken answers.
+- Tested on synthetic speech only so far.
+
+## Run it
+
+```bash
 npm install
-npm run dev
+npx convex dev            # local backend, no account needed
+npx convex env set SARVAM_API_KEY   # paste your key when asked
+npm run dev               # in a second terminal: npx vite
+npm test
 ```
 
-If you're reading this README on GitHub and want to use this template, run:
-
-```
-npm create convex@latest -- -t react-vite
-```
-
-## Learn more
-
-To learn more about developing your project with Convex, check out:
-
-- The [Tour of Convex](https://docs.convex.dev/get-started) for a thorough introduction to Convex principles.
-- The rest of [Convex docs](https://docs.convex.dev/) to learn about all Convex features.
-- [Stack](https://stack.convex.dev/) for in-depth articles on advanced topics.
-
-## Join the community
-
-Join thousands of developers building full-stack apps with Convex:
-
-- Join the [Convex Discord community](https://convex.dev/community) to get help in real-time.
-- Follow [Convex on GitHub](https://github.com/convex/), star and contribute to the open-source implementation of Convex.
+Without a Sarvam key the app still runs and every answer can be typed; typed answers go through the same checks.

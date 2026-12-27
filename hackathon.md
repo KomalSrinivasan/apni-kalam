@@ -1,0 +1,40 @@
+# Hackathon log
+
+- **Project:** Bolke Bharo
+- **Event:** Build Break
+- **What it does:** Fills a paper form when you answer its questions aloud in any of 22 Indian languages or English, writing a value only if it matches the exact words you said and passes the field's format check.
+- **Live app:** https://descriptive-elk-203.convex.site
+- **Repo:** https://github.com/KomalSrinivasan/bolke-bharo
+- **Frontend:** Convex static hosting
+- **Convex deployment:** https://descriptive-elk-203.convex.cloud
+- **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
+- **Partner stack:** convex
+- **Convex features:** schema, indexes, queries, mutations, actions, internal functions, typed env, realtime subscriptions, static hosting, rate limiting
+- **Auth:** none
+- **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
+- **Started:** 2026-12-25T07:26:09Z
+- **Last updated:** 2026-12-27T05:57:02Z
+
+## Partner evidence
+
+- **Convex:** sessions and answers tables, live form query, Sarvam calls in actions, static hosting and rate limiter components (`convex/schema.ts`, `convex/sessions.ts`, `convex/voice.ts`, `convex/convex.config.ts`)
+
+## Log
+
+### 2026-12-25 - f53eeac
+Started from the Convex React + Vite template. The only thing carried over from before the event is the answer-box coordinates for the SBI account opening form (`convex/lib/forms.ts`), measured by a separate offline spike that is not part of this repo.
+
+### 2026-12-25 - f8cf31e
+First working loop. A spoken answer goes to Sarvam Saaras v4, sarvam-105b proposes a value plus the exact words it came from, and plain code in `convex/lib/checks.ts` writes it only if the quote is in the transcript and the value passes its check (mobile, PAN, IFSC, PIN, date, Aadhaar with Verhoeff checksum). Rejected attempts are kept but never overwrite a confirmed value. A second tab can watch the form fill live through a Convex subscription. Convex features: schema, index on session and field, queries, mutations, actions. 10 tests (vitest + convex-test).
+
+### 2026-12-25 - ca7ca91
+Live on `descriptive-elk-203.convex.site` through `@convex-dev/static-hosting`. Sarvam calls go through a `@convex-dev/rate-limiter` token bucket so a public demo cannot drain credits.
+
+### 2026-12-25 - e774856
+22 Indian languages and English. Questions were translated once with Sarvam Translate into `convex/lib/questions.json` (`scripts/translate_questions.py`). Names are transliterated and other words translated to English letters before the check. Real-voice test (`scripts/voice_e2e.mjs`): 5 of 5 fields correct on the live deployment in Telugu, Hindi, Tamil and English, 2 to 4 s each.
+
+### 2026-12-27 - fb89d16
+Questions and read-backs now use Sarvam's latest TTS model (Sarvam Year-End Beta Testers track), with automatic fallback to Bulbul v4 Flash. The UI shows which engine spoke.
+
+### 2026-12-27 - 5e4efc1
+Added the "before you sign" step: every confirmed value is read back in the user's language, then the values are drawn onto the blank form and downloaded as a PNG to print. Client-side canvas, no new backend.
