@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
 - **Started:** 2026-12-25T07:26:09Z
-- **Last updated:** 2026-12-27T06:02:06Z
+- **Last updated:** 2026-12-27T06:08:59Z
 
 ## Partner evidence
 
@@ -47,3 +47,6 @@ A relative on the watch link can press ⚑ on any filled field; it is unconfirme
 
 ### 2026-12-27 - 33168c5
 Renamed from Bolke Bharo to Apni Kalam ("your own pen") after finding another public project with the earlier name and a similar pitch. Repo moved to github.com/KomalSrinivasan/apni-kalam; GitHub redirects the old link.
+
+### 2026-12-27 - 7e05f1a
+Moved to a production Convex deployment on the team account (the first, temporary project ran out of its limits). Live at valuable-mandrill-612.convex.site; `npm run deploy` builds, pushes functions and uploads the site. Real-voice test on production: 5 of 5 fields correct, 2.3 to 3.6 s each.
