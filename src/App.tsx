@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import * as Sentry from "@sentry/react";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { languages, type Lang } from "../convex/lib/languages";
@@ -207,7 +208,8 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
 
   const run = async (label: string, fn: () => Promise<unknown>) => {
     setBusy(label); setErr(null);
-    try { await fn(); } catch (e) { setErr(e instanceof ConvexError ? String(e.data) : "Something went wrong. Try again or type the answer."); console.error(e); } finally { setBusy(null); }
+    try { await fn(); } catch (e) { if (e instanceof ConvexError) setErr(String(e.data));
+      else { setErr("Something went wrong. Try again or type the answer."); Sentry.captureException(e, { tags: { step: label } }); } } finally { setBusy(null); }
   };
   const play = (text: string) =>
     run("Speaking", async () => {
