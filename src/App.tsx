@@ -81,6 +81,9 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
       </div>
       <aside className="space-y-3">
         <p className="text-sm text-stone-600">{data.title} · {done}/{data.fields.length} confirmed</p>
+        {done > 0 && (
+          <SafeToSign lang={data.session.lang as Lang} voice={data.voice} fields={data.fields} image={data.image} complete={done === data.fields.length} />
+        )}
         {watch ? (
           <p>Watching live. Fields turn yellow when heard and green when the speaker confirms them.</p>
         ) : (
@@ -104,7 +107,65 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
   );
 }
 
+/** Draw confirmed values onto the blank form and download a print-ready PNG. */
+async function downloadFilled(image: string, fields: FieldRow[]) {
+  const img = new Image();
+  img.src = image;
+  await img.decode();
+  const c = document.createElement("canvas");
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext("2d")!;
+  g.drawImage(img, 0, 0);
+  g.fillStyle = "#1e3a8a";
+  for (const f of fields) {
+    if (!f.answer?.confirmed || !f.answer.value) continue;
+    const [x0, y0, x1, y1] = f.box;
+    const h = (y1 - y0) * c.height;
+    g.font = `${Math.round(h * 0.7)}px "Courier New", monospace`;
+    g.textBaseline = "middle";
+    g.fillText(f.answer.value, x0 * c.width + 4, (y0 * c.height) + h / 2, (x1 - x0) * c.width - 8);
+  }
+  const a = document.createElement("a");
+  a.href = c.toDataURL("image/png");
+  a.download = "bolke-bharo-filled-form.png";
+  a.click();
+}
+
 type FieldRow = NonNullable<ReturnType<typeof useQuery<typeof api.sessions.get>>>["fields"][number];
+
+/** Before signing, hear every filled value in your own language. Whoever holds the pen controls the form. */
+function SafeToSign({ lang, voice, fields, image, complete }: { lang: Lang; voice: boolean; fields: FieldRow[]; image: string; complete: boolean }) {
+  const speak = useAction(api.voice.speak);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const confirmed = fields.filter((f) => f.answer?.confirmed);
+  const readAll = async () => {
+    setBusy(true); setErr(null);
+    try {
+      // ponytail: one short TTS call per field, played in order; batch into fewer calls if latency hurts
+      for (const f of confirmed) {
+        const r = await speak({ text: `${f.ask.replace(/[?.।]+$/, "")}: ${f.answer!.value}`, lang });
+        const audio = new Audio(`data:audio/wav;base64,${r.audio}`);
+        await audio.play();
+        await new Promise((res) => (audio.onended = res));
+      }
+    } catch (e) {
+      setErr(e instanceof ConvexError ? String(e.data) : "Could not read the form aloud.");
+    } finally { setBusy(false); }
+  };
+  return (
+    <div className={`space-y-2 rounded border p-3 ${complete ? "border-green-700 bg-green-50" : "border-stone-300 bg-white"}`}>
+      <p className="font-semibold">{complete ? "Form complete. Before you sign:" : "Check before you sign"}</p>
+      <p className="text-sm">Hear every value read back in your language. Sign only if all of it is what you said.</p>
+      <div className="flex flex-wrap gap-2">
+        {voice && <button className="rounded border px-3 py-2" disabled={busy} onClick={() => void readAll()}>{busy ? "Reading..." : `🔊 Read all ${confirmed.length} values`}</button>}
+        <button className="rounded bg-blue-900 px-3 py-2 text-white" onClick={() => void downloadFilled(image, fields)}>⬇ Download filled form</button>
+      </div>
+      {err && <p className="text-sm text-red-700">{err}</p>}
+    </div>
+  );
+}
 
 function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessions">; lang: Lang; voice: boolean; confirmPhrase: string; field: FieldRow; onNext: () => void }) {
   const answer = useAction(api.voice.answer);
