@@ -2,18 +2,17 @@ import { ConvexError, v } from "convex/values";
 import { action, env } from "./_generated/server";
 import { internal } from "./_generated/api";
 import { checkValue, quoteInTranscript } from "./lib/checks";
-import { field } from "./sessions";
 import { lang } from "./schema";
 import { language } from "./lib/languages";
 
 const BASE = "https://api.sarvam.ai";
 
-function key() {
+export function key() {
   if (!env.SARVAM_API_KEY) throw new ConvexError("Voice is off right now. Type the answer instead.");
   return env.SARVAM_API_KEY;
 }
 
-async function sarvam(path: string, init: RequestInit) {
+export async function sarvam(path: string, init: RequestInit) {
   const res = await fetch(BASE + path, { ...init, headers: { "api-subscription-key": key(), ...init.headers } });
   if (!res.ok) throw new Error(`Sarvam ${path} ${res.status}: ${(await res.text()).slice(0, 200)}`);
   return await res.json();
@@ -89,9 +88,9 @@ export const answer = action({
   args: { sessionId: v.id("sessions"), field: v.string(), audio: v.bytes(), mime: v.string() },
   handler: async (ctx, { sessionId, field: label, audio, mime }) => {
     const t0 = Date.now();
-    const session = await ctx.runQuery(internal.sessions.sessionForVoice, { sessionId });
-    if (!session) throw new Error("no session");
-    const f = field(session.formId, label);
+    const found = await ctx.runQuery(internal.sessions.sessionForVoice, { sessionId, field: label });
+    if (!found) throw new Error("no session");
+    const { session, field: f } = found;
     if (!(await ctx.runMutation(internal.sessions.takeCall, {}))) throw new ConvexError("Demo is busy, try again in a minute.");
 
     const transcript = await transcribe(audio, mime, session.lang);

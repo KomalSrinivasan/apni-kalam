@@ -27,33 +27,44 @@ export function answerBox(block: Block, label: string, others: string[], all: Bl
   while (end < t.length && /[:.\s]/.test(t[end])) end++; // skip "Name:" punctuation and spaces
   const later = others.map((o) => lower.indexOf(o.toLowerCase(), end)).filter((i) => i >= end).sort((a, b) => a - b);
   const earlier = others.some((o) => { const i = lower.indexOf(o.toLowerCase()); return i >= 0 && i < at; });
+  const rest = t.slice(end);
+  const rightOnLine = all
+    .filter((b) => b.id !== block.id && b.box[0] > bx0 + w / 2 && sameLine(b.box, block.box))
+    .sort((a, b) => a.box[0] - b.box[0])[0];
 
-  // Underlines are characters, so offsets map to x. Otherwise the blank between labels is missing from the text:
-  // place the first label from the left edge and later ones from the right edge, using a typical character width.
-  const underlined = /_{3,}/.test(t);
-  const cw = underlined ? w / t.length : charWidth(all);
-  const xAt = (i: number) => (underlined ? bx0 + cw * i : i < at || !earlier ? bx0 + cw * i : bx1 - cw * (t.length - i));
-  const x0 = xAt(end);
-  let x1: number;
-  if (later.length) x1 = (underlined ? bx0 + cw * later[0] : bx1 - cw * (t.length - later[0])) - GAP;
-  else {
-    // A blank at the end of a block (with or without an underline) runs on to the next block on the line or the margin.
-    const right = all
-      .filter((b) => b.id !== block.id && b.box[0] > bx0 + w / 2 && sameLine(b.box, block.box))
-      .map((b) => b.box[0])
-      .sort((a, b) => a - b)[0];
-    x1 = (right ?? RIGHT_MARGIN) - GAP;
+  let x0: number, x1: number;
+  if (later.length || earlier) {
+    // Several labels share the block. Underlines are characters, so offsets map to x; otherwise the blank between
+    // labels is missing from the text: place the first label from the left and later ones from the right.
+    const underlined = /_{3,}/.test(t);
+    const cw = underlined ? w / t.length : charWidth(all);
+    const xAt = (i: number) => (underlined || !earlier ? bx0 + cw * i : bx1 - cw * (t.length - i));
+    x0 = xAt(end);
+    if (later.length) x1 = (underlined ? bx0 + cw * later[0] : bx1 - cw * (t.length - later[0])) - GAP;
+    else x1 = (rightOnLine?.box[0] ?? RIGHT_MARGIN) - GAP;
+  } else if (BLANK.test(rest)) {
+    // The block holds the label and its blank. Blanks are drawn wider than their character count,
+    // so place the label by a typical character width and give the blank the rest of the block.
+    x0 = Math.min(bx0 + charWidth(all) * end, bx1 - MIN_WIDTH);
+    x1 = CELLS.test(rest) ? bx1 : Math.max(bx1, (rightOnLine?.box[0] ?? RIGHT_MARGIN) - GAP);
+  } else if (rightOnLine?.text.trim() === "<no_text>") {
+    return rightOnLine.box.map(round) as Box; // the reader saw an empty box right after the label: that is the blank
+  } else {
+    x0 = bx1;
+    x1 = (rightOnLine?.box[0] ?? RIGHT_MARGIN) - GAP;
   }
   if (x1 - x0 < MIN_WIDTH) return null; // no room to write: the model picked something that is not a blank
   return [round(x0 + GAP), round(by0), round(x1), round(by1)];
 }
 
+const BLANK = /[_☐□]{2,}/;
+const CELLS = /[☐□]{2,}/;
 const MIN_WIDTH = 0.05;
 
 /** Median width per character over short plain-text blocks on the page. */
 function charWidth(all: Block[]): number {
   const ws = all
-    .filter((b) => b.text.length >= 5 && b.text.length <= 40 && !/_{3,}|\n/.test(b.text))
+    .filter((b) => b.text.length >= 5 && b.text.length <= 40 && !/_{3,}|[☐□]|\n|<no_text>/.test(b.text))
     .map((b) => (b.box[2] - b.box[0]) / b.text.length)
     .sort((a, b) => a - b);
   return ws.length ? ws[Math.floor(ws.length / 2)] : 0.008;

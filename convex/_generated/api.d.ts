@@ -8,9 +8,11 @@
  * @module
  */
 
+import type * as digitize from "../digitize.js";
 import type * as lib_checks from "../lib/checks.js";
 import type * as lib_forms from "../lib/forms.js";
 import type * as lib_languages from "../lib/languages.js";
+import type * as lib_layout from "../lib/layout.js";
 import type * as sessions from "../sessions.js";
 import type * as voice from "../voice.js";
 
@@ -21,9 +23,11 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  digitize: typeof digitize;
   "lib/checks": typeof lib_checks;
   "lib/forms": typeof lib_forms;
   "lib/languages": typeof lib_languages;
+  "lib/layout": typeof lib_layout;
   sessions: typeof sessions;
   voice: typeof voice;
 }>;

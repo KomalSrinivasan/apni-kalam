@@ -1,5 +1,7 @@
 import { v } from "convex/values";
-import { internalMutation, internalQuery, mutation, query } from "./_generated/server";
+import { internalMutation, internalQuery, mutation, query, type QueryCtx } from "./_generated/server";
+import { internal } from "./_generated/api";
+import type { FormField } from "./lib/forms";
 import { lang } from "./schema";
 import { forms, type FormId } from "./lib/forms";
 import { amountInWords, checkValue } from "./lib/checks";
@@ -13,18 +15,35 @@ const limiter = new RateLimiter(components.rateLimiter, {
   sarvamCalls: { kind: "token bucket", rate: 60, period: MINUTE, capacity: 20 },
 });
 
-export const field = (formId: string, key: string) => {
-  const form = forms[formId as FormId];
-  const f = form?.fields.find((x) => x.key === key);
+const Q = questions as Record<string, Record<string, string>>;
+
+/** A built-in form, or one read from an uploaded photo. questions: field key -> question in `lang` (English fallback). */
+export async function loadForm(ctx: QueryCtx, formId: string, lang: string) {
+  if (formId in forms) {
+    const f = forms[formId as FormId];
+    return { title: f.title, image: f.image as string, fields: f.fields as FormField[], q: Q[lang] ?? Q["en-IN"], custom: false };
+  }
+  const id = ctx.db.normalizeId("customForms", formId);
+  const doc = id && (await ctx.db.get("customForms", id));
+  if (!doc) return null;
+  const q: Record<string, string> = { _confirm: (Q[lang] ?? Q["en-IN"])._confirm, ...doc.questions["en-IN"], ...(doc.questions[lang] ?? {}) };
+  return { title: doc.title, image: (await ctx.storage.getUrl(doc.imageId)) ?? "", fields: doc.fields as FormField[], q, custom: !doc.questions[lang] };
+}
+
+export async function getField(ctx: QueryCtx, formId: string, key: string) {
+  const f = (await loadForm(ctx, formId, "en-IN"))?.fields.find((x) => x.key === key);
   if (!f) throw new Error(`unknown field ${formId}/${key}`);
   return f;
-};
+}
 
 export const create = mutation({
   args: { formId: v.string(), lang },
   handler: async (ctx, { formId, lang }) => {
-    if (!(formId in forms)) throw new Error("unknown form");
     if (!language(lang)) throw new Error("unsupported language");
+    const form = await loadForm(ctx, formId, lang);
+    if (!form) throw new Error("unknown form");
+    // An uploaded form has English questions only; translate them into this language in the background.
+    if (form.custom && lang !== "en-IN") await ctx.scheduler.runAfter(0, internal.digitize.translateQuestions, { formId, lang });
     return await ctx.db.insert("sessions", { formId, lang });
   },
 });
@@ -34,8 +53,9 @@ export const get = query({
   handler: async (ctx, { sessionId }) => {
     const session = await ctx.db.get("sessions", sessionId);
     if (!session) return null;
-    const form = forms[session.formId as FormId];
-    const q = (questions as Record<string, Record<string, string>>)[session.lang] ?? questions["en-IN"];
+    const form = await loadForm(ctx, session.formId, session.lang);
+    if (!form) return null;
+    const q = form.q;
     const fields = await Promise.all(
       form.fields.map(async (f) => {
         // ponytail: scans this field's attempts newest-first; fine for tens of retries per field
@@ -66,7 +86,7 @@ export const typeAnswer = mutation({
   handler: async (ctx, { sessionId, field: key, text }) => {
     const session = await ctx.db.get("sessions", sessionId);
     if (!session) throw new Error("no session");
-    const f = field(session.formId, key);
+    const f = await getField(ctx, session.formId, key);
     if (f.kind === "derived") throw new Error("derived fields are computed");
     const r = checkValue(f.kind, text);
     await ctx.db.insert("answers", {
@@ -108,8 +128,11 @@ export const takeCall = internalMutation({
 });
 
 export const sessionForVoice = internalQuery({
-  args: { sessionId: v.id("sessions") },
-  handler: async (ctx, { sessionId }) => await ctx.db.get("sessions", sessionId),
+  args: { sessionId: v.id("sessions"), field: v.string() },
+  handler: async (ctx, { sessionId, field: key }) => {
+    const session = await ctx.db.get("sessions", sessionId);
+    return session && { session, field: await getField(ctx, session.formId, key) };
+  },
 });
 
 /** A relative on the watch link asks for a field to be checked again: it is unconfirmed and marked. */

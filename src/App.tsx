@@ -34,7 +34,25 @@ export default function App() {
 
 function Home() {
   const create = useMutation(api.sessions.create);
-  const [formId, setFormId] = useState<FormId>("sbi_aof");
+  const uploadUrl = useMutation(api.digitize.uploadUrl);
+  const digitize = useAction(api.digitize.digitize);
+  const [formId, setFormId] = useState<string>("sbi_aof");
+  const [custom, setCustom] = useState<{ id: string; label: string } | null>(null);
+  const [reading, setReading] = useState<string | null>(null);
+  const readForm = async (file: File) => {
+    setReading("Reading your form with Sarvam's document reader..."); 
+    try {
+      const url = await uploadUrl();
+      const { storageId } = await (await fetch(url, { method: "POST", headers: { "Content-Type": file.type }, body: file })).json();
+      const r = await digitize({ imageId: storageId });
+      setCustom({ id: r.formId, label: `Your form (${r.fields} fields found)` });
+      setFormId(r.formId);
+      setReading(null);
+    } catch (e) {
+      setReading(e instanceof ConvexError ? String(e.data) : "Could not read that photo. Try a flatter, brighter one.");
+      Sentry.captureException(e, { tags: { step: "digitize" } });
+    }
+  };
   const start = async (lang: Lang) => {
     const id = await create({ formId, lang });
     location.hash = `#/fill/${id}`;
@@ -49,7 +67,19 @@ function Home() {
             {forms[f].title}
           </button>
         ))}
+        {custom && (
+          <button onClick={() => setFormId(custom.id)}
+            className={`rounded border px-3 py-2 ${custom.id === formId ? "border-orange-700 bg-orange-50 font-semibold" : "border-stone-300 bg-white"}`}>
+            {custom.label}
+          </button>
+        )}
+        <label className="cursor-pointer rounded border border-dashed border-stone-500 bg-white px-3 py-2">
+          📷 Use your own form
+          <input type="file" accept="image/png,image/jpeg" capture="environment" className="hidden"
+            onChange={(e) => e.target.files?.[0] && void readForm(e.target.files[0])} />
+        </label>
       </div>
+      {reading && <p className="text-sm text-stone-700">{reading}</p>}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 md:grid-cols-6">
         {languages.map((l) => (
           <button key={l.code} className="rounded bg-orange-700 px-3 py-3 text-white" onClick={() => void start(l.code)}>
@@ -131,6 +161,7 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
 /** Draw confirmed values onto the blank form and download a print-ready PNG. */
 async function downloadFilled(image: string, fields: FieldRow[]) {
   const img = new Image();
+  img.crossOrigin = "anonymous"; // uploaded forms are served from Convex storage on another origin
   img.src = image;
   await img.decode();
   const c = document.createElement("canvas");

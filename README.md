@@ -14,12 +14,18 @@ Apni Kalam gives the pen back. You speak, you hear every value read back in your
 
 ## What it does
 
-1. Pick a form (SBI account opening, Bank of Baroda RTGS slip or AIIMS attendant form) and a language.
+1. Pick a form (SBI account opening, Bank of Baroda RTGS slip, AIIMS attendant form) or **take a photo of any blank form**, then pick a language.
 2. Each question is asked in your language. Press the mic and answer the way you would to a clerk: "naa mobile number 98490 12345".
 3. Not sure what a field means? Press "What does this mean?" and hear it explained in your language with an example.
 4. The value appears in its box on the form. Hover it to see the exact words it came from.
 5. Hear it read back, confirm, move on. A relative can watch the form fill live from a link, and flag any field that looks wrong so you are asked to check it again.
 6. Before signing, hear every value read back once more, then download the filled form to print. It ends with a proof page: each value next to the exact words it came from.
+
+## Forms it has never seen
+
+Take a photo of a blank form. Sarvam's document reader returns every text block with its position; sarvam-105b names which labels are blanks to fill, what kind each is, and the question to ask; then `convex/lib/layout.ts`, plain tested code, decides where each answer goes: from the end of the label to the next label in its block, or the next block on the line, or the empty box the reader saw beside it. The model never places a box. Questions are translated into the chosen language in the background with Sarvam Translate.
+
+On the test form with known box positions, all 9 fields got a box, with a mean overlap of about 0.8 with the true blank (`tests/layout.test.ts`). A photo turns into a fillable form in about 4 seconds. Try it with `node scripts/digitize_form.mjs <photo>`.
 
 ## How the AI is kept honest
 
@@ -55,12 +61,13 @@ This is synthetic speech. A test with real speakers is next.
 | Sentry | Browser errors and latency, tagged by the step that failed. User info, cookies, request bodies and AI inputs are switched off because answers hold PAN and phone numbers | `src/main.tsx`, `src/App.tsx` |
 | Sarvam Saaras v4 | Speech to text in 23 languages | `convex/voice.ts` (`transcribe`) |
 | sarvam-105b | Value plus quote, strict JSON schema | `convex/voice.ts` (`propose`) |
+| Sarvam document reader (Doc AI Parse) | Reads a photo of an unseen blank form into text blocks with positions | `convex/digitize.ts` (`readPage`) |
 | Sarvam Translate / Transliterate | Questions in 22 languages; values to English letters | `scripts/translate_questions.py`, `convex/voice.ts` (`toEnglish`) |
 | Sarvam's latest TTS model, Bulbul v4 Flash | Questions and read-backs in 11 languages, Flash as fallback | `convex/voice.ts` (`speak`) |
 
 ## What it can't do yet
 
-- Three forms (SBI account opening, Bank of Baroda RTGS slip, AIIMS attendant form). Box positions come from each form's PDF text layer; scanned forms with no text layer need Sarvam's document reader, which is the next step.
+- Uploaded forms: one page, PNG or JPG. The model can include office-use fields; a person can skip them by tapping another box. Handwritten or very skewed photos have not been tested.
 - Spoken questions in 11 languages. The other 12 show the question on screen; answering by voice still works.
 - No accounts and no storage of documents. Sessions hold only the typed or spoken answers.
 - Tested on synthetic speech only so far.
