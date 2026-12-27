@@ -14,9 +14,10 @@ Bolke Bharo gives the pen back. You speak, you hear every value read back in you
 
 1. Pick a language. The SBI account opening form opens with its 11 fields you fill yourself.
 2. Each question is asked in your language. Press the mic and answer the way you would to a clerk: "naa mobile number 98490 12345".
-3. The value appears in its box on the form. Hover it to see the exact words it came from.
-4. Hear it read back, confirm, move on. A relative can watch the form fill live from a link.
-5. Before signing, hear every value read back once more, then download the filled form to print.
+3. Not sure what a field means? Press "What does this mean?" and hear it explained in your language with an example.
+4. The value appears in its box on the form. Hover it to see the exact words it came from.
+5. Hear it read back, confirm, move on. A relative can watch the form fill live from a link.
+6. Before signing, hear every value read back once more, then download the filled form to print.
 
 ## How the AI is kept honest
 

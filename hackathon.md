@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
 - **Started:** 2026-12-25T07:26:09Z
-- **Last updated:** 2026-12-27T05:57:02Z
+- **Last updated:** 2026-12-27T05:57:49Z
 
 ## Partner evidence
 
@@ -38,3 +38,6 @@ Questions and read-backs now use Sarvam's latest TTS model (Sarvam Year-End Beta
 
 ### 2026-12-27 - 5e4efc1
 Added the "before you sign" step: every confirmed value is read back in the user's language, then the values are drawn onto the blank form and downloaded as a PNG to print. Client-side canvas, no new backend.
+
+### 2026-12-27 - fd8603b
+Added "What does this mean?": sarvam-105b explains the current field in two simple sentences with an example answer, in the user's own script, and the TTS reads it aloud. Tested in Telugu (No. of Dependents) and Hindi (Profession).
