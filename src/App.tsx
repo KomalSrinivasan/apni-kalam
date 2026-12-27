@@ -53,6 +53,7 @@ function Home() {
 
 function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
   const data = useQuery(api.sessions.get, { sessionId: id });
+  const flag = useMutation(api.sessions.flag);
   const [active, setActive] = useState(0);
   if (data === undefined) return <p>Loading...</p>;
   if (data === null) return <p>Session not found.</p>;
@@ -85,7 +86,7 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
           <SafeToSign lang={data.session.lang as Lang} voice={data.voice} fields={data.fields} image={data.image} complete={done === data.fields.length} />
         )}
         {watch ? (
-          <p>Watching live. Fields turn yellow when heard and green when the speaker confirms them.</p>
+          <p>Watching live. Fields turn yellow when heard and green when the speaker confirms them. If something looks wrong, press ⚑ and they will be asked to check it again.</p>
         ) : (
           <>
             <Turn id={id} lang={data.session.lang as Lang} voice={data.voice} confirmPhrase={data.confirmPhrase} field={data.fields[active]} onNext={() => setActive((active + 1) % data.fields.length)} />
@@ -99,6 +100,10 @@ function Form({ id, watch }: { id: Id<"sessions">; watch: boolean }) {
             <li key={f.key} className={i === active && !watch ? "font-semibold" : ""}>
               {f.answer?.confirmed ? "✓" : f.answer?.value ? "•" : "○"} {f.key}
               {f.answer?.value && <span className="text-stone-600">: {f.answer.value}{f.answer.quote && ` ← "${f.answer.quote}"`}</span>}
+              {f.answer?.flagged && <span className="ml-1 text-red-700">⚑ check again</span>}
+              {watch && f.answer?.value && !f.answer.flagged && (
+                <button className="ml-2 text-xs text-red-700 underline" onClick={() => void flag({ sessionId: id, field: f.key })}>⚑ Ask to check</button>
+              )}
             </li>
           ))}
         </ol>
@@ -126,8 +131,28 @@ async function downloadFilled(image: string, fields: FieldRow[]) {
     g.textBaseline = "middle";
     g.fillText(f.answer.value, x0 * c.width + 4, (y0 * c.height) + h / 2, (x1 - x0) * c.width - 8);
   }
+  // Proof page: every written value with the exact words it came from.
+  const rows = fields.filter((f) => f.answer?.confirmed && f.answer.value);
+  const line = 34, pad = 40;
+  const out = document.createElement("canvas");
+  out.width = c.width;
+  out.height = c.height + pad * 3 + line * (rows.length + 2);
+  const o = out.getContext("2d")!;
+  o.fillStyle = "#fff"; o.fillRect(0, 0, out.width, out.height);
+  o.drawImage(c, 0, 0);
+  o.fillStyle = "#111"; o.textBaseline = "top";
+  o.font = "bold 24px system-ui, sans-serif";
+  let y = c.height + pad;
+  o.fillText("Bolke Bharo proof page: each value and the exact words it came from", pad, y);
+  o.font = "20px system-ui, 'Noto Sans Telugu', 'Noto Sans Devanagari', sans-serif";
+  y += line * 1.5;
+  for (const f of rows) {
+    const t = new Date(f.answer!._creationTime).toLocaleString("en-IN");
+    o.fillText(`${f.key}: ${f.answer!.value}   said: "${f.answer!.quote ?? ""}"   (${f.answer!.source}, ${t})`, pad, y, out.width - pad * 2);
+    y += line;
+  }
   const a = document.createElement("a");
-  a.href = c.toDataURL("image/png");
+  a.href = out.toDataURL("image/png");
   a.download = "bolke-bharo-filled-form.png";
   a.click();
 }
@@ -229,6 +254,7 @@ function Turn({ id, lang, voice, confirmPhrase, field, onNext }: { id: Id<"sessi
       {busy && <p className="text-sm text-stone-600">{busy}...</p>}
       {engine && !busy && <p className="text-xs text-stone-500">Voice: {engine === "latest" ? "Sarvam's latest TTS model" : "Sarvam Bulbul v4 Flash"}</p>}
       {err && <p className="text-sm text-red-700">{err}</p>}
+      {a?.flagged && <p className="rounded bg-red-50 p-2 text-sm text-red-800">⚑ Your family asked you to check this one again. Listen to the read-back before confirming.</p>}
       {field.rejected && <p className="text-sm text-red-700">Not written: {field.rejected.reason}. Please answer again.{field.rejected.transcript && ` Heard: "${field.rejected.transcript}"`}</p>}
       {a?.value && (
         <div className="space-y-2">

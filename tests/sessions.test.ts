@@ -25,3 +25,16 @@ test("unknown forms and fields are refused", async () => {
   const sessionId = await t.mutation(api.sessions.create, { formId: "sbi_aof", lang: "hi-IN" });
   await expect(t.mutation(api.sessions.typeAnswer, { sessionId, field: "Nope", text: "x" })).rejects.toThrow();
 });
+
+test("a relative's flag unconfirms the field until the speaker confirms again", async () => {
+  const t = convexTest(schema, modules);
+  const sessionId = await t.mutation(api.sessions.create, { formId: "sbi_aof", lang: "te-IN" });
+  await t.mutation(api.sessions.typeAnswer, { sessionId, field: "PAN", text: "AKLPG4821Q" });
+  await t.mutation(api.sessions.confirm, { sessionId, field: "PAN" });
+  await t.mutation(api.sessions.flag, { sessionId, field: "PAN" });
+  let pan = (await t.query(api.sessions.get, { sessionId }))!.fields.find((f) => f.key === "PAN")!;
+  expect(pan.answer).toMatchObject({ confirmed: false, flagged: true });
+  await t.mutation(api.sessions.confirm, { sessionId, field: "PAN" });
+  pan = (await t.query(api.sessions.get, { sessionId }))!.fields.find((f) => f.key === "PAN")!;
+  expect(pan.answer).toMatchObject({ confirmed: true, flagged: false });
+});

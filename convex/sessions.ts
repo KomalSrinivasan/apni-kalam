@@ -76,7 +76,7 @@ export const confirm = mutation({
       .order("desc")
       .take(20);
     const latest = attempts.find((a) => a.value);
-    if (latest) await ctx.db.patch("answers", latest._id, { confirmed: true });
+    if (latest) await ctx.db.patch("answers", latest._id, { confirmed: true, flagged: false });
   },
 });
 
@@ -101,4 +101,18 @@ export const takeCall = internalMutation({
 export const sessionForVoice = internalQuery({
   args: { sessionId: v.id("sessions") },
   handler: async (ctx, { sessionId }) => await ctx.db.get("sessions", sessionId),
+});
+
+/** A relative on the watch link asks for a field to be checked again: it is unconfirmed and marked. */
+export const flag = mutation({
+  args: { sessionId: v.id("sessions"), field: v.string() },
+  handler: async (ctx, { sessionId, field: key }) => {
+    const attempts = await ctx.db
+      .query("answers")
+      .withIndex("by_session_field", (q) => q.eq("sessionId", sessionId).eq("field", key))
+      .order("desc")
+      .take(20);
+    const latest = attempts.find((a) => a.value);
+    if (latest) await ctx.db.patch("answers", latest._id, { confirmed: false, flagged: true });
+  },
 });

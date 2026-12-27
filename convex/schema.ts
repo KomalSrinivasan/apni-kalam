@@ -15,6 +15,7 @@ export default defineSchema({
     reason: v.optional(v.string()),
     source: v.union(v.literal("voice"), v.literal("typed")),
     confirmed: v.boolean(),
+    flagged: v.optional(v.boolean()), // a watching relative asked for this field to be checked again
     ms: v.optional(v.number()),
   }).index("by_session_field", ["sessionId", "field"]),
 });
