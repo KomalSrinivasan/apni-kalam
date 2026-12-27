@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** Sarvam saaras:v4 (speech to text), sarvam-105b-conversations (field value + quote), sarvam-translate:v1 and Sarvam Transliterate (English letters), bulbul:v4-flash and Sarvam's latest TTS model (pre-release; id kept in a Convex env var at Sarvam's request)
 - **Started:** 2026-12-25T07:26:09Z
-- **Last updated:** 2026-12-27T06:08:59Z
+- **Last updated:** 2026-12-27T06:28:24Z
 
 ## Partner evidence
 
@@ -51,3 +51,6 @@ Renamed from Bolke Bharo to Apni Kalam ("your own pen") after finding another pu
 
 ### 2026-12-27 - 7e05f1a
 Moved to a production Convex deployment on the team account (the first, temporary project ran out of its limits). Live at valuable-mandrill-612.convex.site; `npm run deploy` builds, pushes functions and uploads the site. Real-voice test on production: 5 of 5 fields correct, 2.3 to 3.6 s each.
+
+### 2026-12-27 - 0b40ee0
+Sentry React SDK on the live site: browser errors and 20% of page traces, with `dataCollection` locked down (no user info, cookies, bodies, query params or AI inputs, since answers hold PAN and phone numbers). Unexpected failures are captured with the step that failed. A test event reached the Sentry project after deploy.
